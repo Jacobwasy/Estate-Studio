@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estate Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0d0d0d;--paper:#f5f0e8;--gold:#b8924a;--muted:#7a7060;--border:rgba(90,80,60,0.18)}
+body{background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;padding:2rem}
+.shell{max-width:1100px;margin:0 auto}
+header{border-bottom:1px solid var(--border);padding-bottom:1.5rem;margin-bottom:2rem;display:flex;align-items:baseline;gap:1rem}
+.wordmark{font-family:'Playfair Display',serif;font-size:1.5rem}.wordmark span{color:var(--gold)}
+.tagline{font-size:.75rem;text-transform:uppercase;letter-spacing:.18em;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:400px 1fr;gap:3rem}
+label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.4rem}
+input,textarea{width:100%;background:rgba(255,255,255,.6);border:1px solid var(--border);border-radius:2px;padding:.6rem .8rem;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--ink);outline:none;margin-bottom:1rem}
+input:focus,textarea:focus{border-color:var(--gold);background:rgba(255,255,255,.9)}
+textarea{resize:vertical;min-height:80px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.type-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.type-tab{background:none;border:1px solid var(--border);border-radius:2px;padding:.4rem .8rem;font-size:.8rem;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif}
+.type-tab.active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tone-track{display:flex;gap:.4rem;margin-bottom:1rem}
+.tone-btn{flex:1;background:none;border:1px solid var(--border);border-radius:2px;padding:.4rem;font-size:.72rem;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif}
+.tone-btn.active{background:var(--gold);border-color:var(--gold);color:white}
+.generate-btn{width:100%;margin-top:1rem;background:var(--ink);color:var(--paper);border:none;border-radius:2px;padding:1rem;font-family:'Playfair Display',serif;font-size:1rem;font-style:italic;cursor:pointer}
+.generate-btn:disabled{opacity:.5;cursor:not-allowed}
+.output-card{background:white;border:1px solid var(--border);border-radius:3px;min-height:400px;padding:2rem;position:relative}
+.output-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),transparent)}
+.panel-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin-bottom:1rem}
+.output-text{font-size:.92rem;line-height:1.8;white-space:pre-wrap;color:var(--ink)}
+.copy-btn{background:none;border:1px solid var(--border);border-radius:2px;padding:.3rem .7rem;font-size:.72rem;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;float:right}
+.api-notice{background:rgba(184,146,74,.08);border:1px solid rgba(184,146,74,.25);border-radius:2px;padding:.75rem 1rem;font-size:.78rem;color:var(--muted);margin-bottom:1.5rem}
+.api-notice strong{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="wordmark">Estate <span>Studio</span></div>
+  <div class="tagline">AI Content Generator</div>
+</header>
+<div class="workspace">
+<div>
+  <div class="api-notice"><strong>API Key:</strong> Enter your Anthropic key below.</div>
+  <label>Anthropic API Key</label>
+  <input type="text" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
+  <div class="type-tabs">
+    <button class="type-tab active" data-type="listing">Listing Description</button>
+    <button class="type-tab" data-type="followup">Follow-Up Email</button>
+    <button class="type-tab" data-type="newsletter">Newsletter Blurb</button>
+    <button class="type-tab" data-type="social">Social Caption</button>
+  </div>
+  <div id="form-listing">
+    <label>Property Address</label>
+    <input type="text" id="l-address" placeholder="123 Desert Palm Dr, Scottsdale, AZ">
+    <div class="field-row">
+      <div><label>Price</label><input type="text" id="l-price" placeholder="$875,000"></div>
+      <div><label>Sq Ft</label><input type="text" id="l-sqft" placeholder="2,400"></div>
+    </div>
+    <div class="field-row">
+      <div><label>Beds / Baths</label><input type="text" id="l-beds" placeholder="4 bed / 3 bath"></div>
+      <div><label>Year Built</label><input type="text" id="l-year" placeholder="2019"></div>
+    </div>
+    <label>Key Features</label>
+    <input type="text" id="l-features" placeholder="pool, mountain views, chef's kitchen">
+    <label>Neighborhood / Vibe</label>
+    <input type="text" id="l-neighborhood" placeholder="Quiet cul-de-sac, top-rated schools">
+    <label>Tone</label>
+    <div class="tone-track">
+      <button class="tone-btn" data-tone="friendly">Friendly</button>
+      <button class="tone-btn active" data-tone="professional">Professional</button>
+      <button class="tone-btn" data-tone="luxury">Luxury</button>
+    </div>
+  </div>
+  <div id="form-followup" style="display:none">
+    <label>Client Name</label><input type="text" id="f-name" placeholder="Sarah & Mike">
+    <label>Property They Viewed</label><input type="text" id="f-property" placeholder="123 Desert Palm Dr">
+    <label>When Did They View It?</label><input type="text" id="f-when" placeholder="Yesterday afternoon">
+    <label>Their Situation / Notes</label><textarea id="f-notes" placeholder="First-time buyers, pre-approved to $900k..."></textarea>
+    <label>Your Name / Brokerage</label><input type="text" id="f-agent" placeholder="Jake — Realty Pros AZ">
+    <label>Tone</label>
+    <div class="tone-track">
+      <button class="tone-btn" data-tone="warm">Warm</button>
+      <button class="tone-btn active" data-tone="professional">Professional</button>
+      <button class="tone-btn" data-tone="urgent">Urgent</button>
+    </div>
+  </div>
+  <div id="form-newsletter" style="display:none">
+    <label>Market Focus</label><input type="text" id="n-market" placeholder="Scottsdale, AZ luxury market">
+    <label>Key Stats / Trends</label><textarea id="n-stats" placeholder="Median price up 4% YoY..."></textarea>
+    <label>Call to Action</label><input type="text" id="n-cta" placeholder="Book a free market analysis call">
+    <label>Tone</label>
+    <div class="tone-track">
+      <button class="tone-btn" data-tone="informative">Informative</button>
+      <button class="tone-btn active" data-tone="authoritative">Expert</button>
+      <button class="tone-btn" data-tone="conversational">Casual</button>
+    </div>
+  </div>
+  <div id="form-social" style="display:none">
+    <label>Property Highlights</label><textarea id="s-highlights" placeholder="Stunning Scottsdale home, 4 beds, resort pool..."></textarea>
+    <label>Platform</label>
+    <div class="tone-track">
+      <button class="tone-btn active" data-tone="instagram">Instagram</button>
+      <button class="tone-btn" data-tone="facebook">Facebook</button>
+      <button class="tone-btn" data-tone="linkedin">LinkedIn</button>
+    </div>
+  </div>
+  <button class="generate-btn" id="generateBtn" onclick="generate()">Generate Content</button>
+</div>
+<div>
+  <div class="panel-label">Generated Output <button class="copy-btn" onclick="copyOutput()">Copy</button></div>
+  <div class="output-card">
+    <div class="output-text" id="outputText">Fill in the details and hit Generate...</div>
+  </div>
+</div>
+</div>
+</div>
+<script>
+let currentType='listing',currentTone='professional',outputText='';
+document.querySelectorAll('.type-tab').forEach(tab=>{tab.addEventListener('click',()=>{document.querySelectorAll('.type-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');currentType=tab.dataset.type;document.querySelectorAll('[id^="form-"]').forEach(f=>f.style.display='none');document.getElementById('form-'+currentType).style.display='block';});});
+document.querySelectorAll('.tone-track').forEach(track=>{track.querySelectorAll('.tone-btn').forEach(btn=>{btn.addEventListener('click',()=>{track.querySelectorAll('.tone-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentTone=btn.dataset.tone;});});});
+function val(id){return(document.getElementById(id)||{}).value||'';}
+function buildPrompt(){if(currentType==='listing'){return `Write a real estate listing with a ${currentTone} tone.\nAddress: ${val('l-address')}\nPrice: ${val('l-price')}, ${val('l-sqft')} sq ft, ${val('l-beds')}, built ${val('l-year')}\nFeatures: ${val('l-features')}\nLocation: ${val('l-neighborhood')}\n\nWrite 3-4 compelling paragraphs with emotional hook and call to action.`;}else if(currentType==='followup'){return `Write a follow-up email. Tone: ${currentTone}.\nClient: ${val('f-name')}, viewed ${val('f-property')} on ${val('f-when')}.\nNotes: ${val('f-notes')}\nFrom: ${val('f-agent')}\n\nInclude subject line, keep under 180 words.`;}else if(currentType==='newsletter'){return `Write a real estate newsletter. Tone: ${currentTone}.\nMarket: ${val('n-market')}\nStats: ${val('n-stats')}\nCTA: ${val('n-cta')}\n\n150-200 words, avoid clichés.`;}else{return `Write a ${currentTone} social caption for: ${val('s-highlights')}\nInclude hashtags.`;}}
+async function generate(){const apiKey=val('apiKey');if(!apiKey){alert('Please enter your API key');return;}const btn=document.getElementById('generateBtn');btn.disabled=true;btn.textContent='Drafting...';document.getElementById('outputText').textContent='Generating...';try{const resp=await fetch('http://localhost:3000/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:buildPrompt(),apiKey:apiKey})});const data=await resp.json();if(data.error)throw new Error(data.error.message);outputText=data.content[0].text;document.getElementById('outputText').textContent=outputText;}catch(e){document.getElementById('outputText').textContent='Error: '+e.message;}btn.disabled=false;btn.textContent='Generate Content';}
+function copyOutput(){if(outputText)navigator.clipboard.writeText(outputText).then(()=>alert('Copied!'));}
+</script>
+</body>
+</html>
